@@ -1,4 +1,346 @@
+:root {
+  --ink: #1c1b19;
+  --muted: #5f5b53;
+  --line: #d6d2c8;
+  --bg: #f6f5f2;
+  --accent: #c2410c;
+  --want: #1d4ed8;
+  font-family: system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
 html, body, #root {
   margin: 0;
   height: 100%;
 }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+input { font: inherit; font-size: 16px; } /* 16px 以上，iPhone 點輸入框時才不會自動放大 */
+
+/* ---------- 地圖 ---------- */
+.map-container {
+  position: fixed;
+  inset: 0;
+  -webkit-touch-callout: none; /* 長按時不要跳出 iOS 的系統選單 */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.map-hint {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: rgba(28, 27, 25, 0.8);
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+}
+.place-marker {
+  max-width: 8em;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: 2px solid #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.place-marker.visited { background: var(--accent); color: #fff; }
+.place-marker.want { background: #fff; color: var(--want); border-color: var(--want); }
+
+/* ---------- 一般頁面 ---------- */
+.page { min-height: 100%; display: flex; flex-direction: column; }
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e4e1d9;
+}
+.page-header h1 { margin: 0; font-size: 18px; }
+.page-body { flex: 1; display: flex; flex-direction: column; gap: 18px; padding: 16px; }
+.page-footer { padding: 12px 16px 24px; background: #fff; border-top: 1px solid #e4e1d9; }
+
+.icon-btn {
+  width: 44px; height: 44px;
+  border: 0; background: transparent;
+  font-size: 20px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.field input {
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 400;
+}
+.field-error { color: #b91c1c; font-weight: 400; }
+.required { color: var(--accent); }
+.hint { color: var(--muted); font-size: 13px; font-weight: 400; margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  height: 40px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background: #fff;
+}
+.chip.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.segmented { display: flex; padding: 4px; border-radius: 14px; background: #e9e6df; }
+.segmented button {
+  flex: 1; height: 40px;
+  border: 0; border-radius: 10px;
+  background: transparent; color: var(--muted);
+}
+.segmented button.selected { background: #fff; color: var(--ink); font-weight: 600; }
+
+.primary-btn {
+  width: 100%; height: 52px;
+  border: 0; border-radius: 14px;
+  background: var(--accent); color: #fff;
+  font-size: 16px; font-weight: 600;
+}
+.primary-btn:disabled { opacity: 0.6; }
+.danger-btn {
+  height: 44px;
+  border: 1px solid #b91c1c; border-radius: 12px;
+  background: transparent; color: #b91c1c;
+}
+
+.place-summary { display: flex; align-items: center; gap: 8px; }
+.badge { padding: 2px 10px; border-radius: 10px; font-size: 13px; color: #fff; }
+.badge.visited { background: var(--accent); }
+.badge.want { background: var(--want); }
+.placeholder {
+  padding: 24px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- 第 4 階段：造訪紀錄 ---------- */
+a.primary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.page-footer.sticky { position: sticky; bottom: 0; }
+.header-titles { display: flex; flex-direction: column; }
+
+.field textarea {
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.star-input { display: flex; gap: 2px; }
+.star-input button {
+  border: 0;
+  background: transparent;
+  color: #d6d2c8;
+  padding: 0;
+  line-height: 1;
+}
+.star-input.large button { width: 48px; height: 48px; font-size: 34px; }
+.star-input.small button { width: 40px; height: 40px; font-size: 26px; }
+.star-input button.on { color: var(--accent); }
+
+.stars { color: var(--accent); letter-spacing: 1px; }
+.stars-empty { color: #d6d2c8; }
+
+.dish-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.dish-card input {
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid #e4e1d9;
+  border-radius: 8px;
+  background: var(--bg);
+  font-weight: 400;
+}
+.dish-card-top { display: flex; align-items: center; gap: 6px; }
+.dish-card-top input { flex: 1; font-weight: 600; }
+.icon-btn.small { width: 40px; height: 40px; font-size: 16px; color: var(--muted); }
+
+.suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chip.small { height: 34px; padding: 0 12px; font-size: 14px; font-weight: 400; }
+.dashed-btn {
+  height: 46px;
+  border: 1px dashed #a8a398;
+  border-radius: 12px;
+  background: transparent;
+  color: #3d3a34;
+  font-weight: 400;
+}
+
+.place-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 4px 20px 16px;
+  background: #fff;
+  border-bottom: 1px solid #e4e1d9;
+}
+.place-hero .hint { margin-top: 6px; }
+.place-score { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.place-score strong { font-size: 32px; line-height: 1; color: var(--accent); }
+
+.section-title { margin: 0; font-size: 14px; color: var(--muted); font-weight: 500; }
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid #e4e1d9;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+.visit-card-top { display: flex; justify-content: space-between; align-items: center; }
+.visit-comment { margin: 0; line-height: 1.5; }
+.dish-line { padding: 8px 10px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+.dish-line-top { display: flex; justify-content: space-between; font-weight: 600; }
+.dish-rating { color: var(--accent); }
+.dish-comment { color: #3d3a34; margin-top: 2px; }
+
+/* 疊在地圖上方的頁面（地圖保留在下面，不重新載入） */
+.overlay-page {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+}
+
+/* ---------- 第 6 階段：搜尋 ---------- */
+.map-top {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none; /* 空白處不擋住地圖操作 */
+}
+.map-top .map-hint { position: static; transform: none; font-size: 13px; padding: 6px 12px; }
+.search-bar {
+  pointer-events: auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 15px;
+}
+.search-header { gap: 4px; padding: 10px 12px; }
+.search-input {
+  flex: 1;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #f1efea;
+}
+.result-section { display: flex; flex-direction: column; gap: 8px; }
+.result-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e4e1d9;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.result-row + .result-row { border-top: 1px solid #eeebe4; }
+.result-badge {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  background: var(--accent);
+}
+.result-badge.want { background: #fff; color: var(--want); border: 2px solid var(--want); box-sizing: border-box; }
+.result-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.result-text strong { font-size: 16px; }
+.result-actions { flex: none; display: flex; gap: 6px; }
+.small-btn {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.small-btn.want { background: #fff; color: var(--want); border: 1px solid var(--want); }
+
+/* 點底圖餐廳時出現的小卡 */
+.poi-card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  border: 1px solid #e4e1d9;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.poi-card-top { display: flex; align-items: flex-start; gap: 8px; }
+.poi-card-actions { display: flex; gap: 8px; }
+.poi-card-actions .small-btn { flex: 1; height: 44px; }
