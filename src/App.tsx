@@ -1,38 +1,27 @@
-import type { ReactNode } from 'react'
-import { HashRouter, Routes, Route, useLocation } from 'react-router-dom'
-import MapHome from './pages/MapHome'
-import PlaceNew from './pages/PlaceNew'
-import PlaceDetail from './pages/PlaceDetail'
-import VisitForm from './pages/VisitForm'
-import Search from './pages/Search'
-
-// 其他畫面疊在地圖上方顯示，地圖本身一直保留，回到地圖時不用重新載入
-function Overlay({ children }: { children: ReactNode }) {
-  return <div className="overlay-page">{children}</div>
-}
-
-function AppRoutes() {
-  const location = useLocation()
-  const onMap = location.pathname === '/'
-  return (
-    <>
-      <MapHome active={onMap} />
-      <Routes>
-        <Route path="/" element={null} />
-        <Route path="/search" element={<Overlay><Search /></Overlay>} />
-        <Route path="/place/new" element={<Overlay><PlaceNew /></Overlay>} />
-        <Route path="/place/:id" element={<Overlay><PlaceDetail /></Overlay>} />
-        <Route path="/place/:placeId/visit/new" element={<Overlay><VisitForm /></Overlay>} />
-        <Route path="/visit/:visitId/edit" element={<Overlay><VisitForm /></Overlay>} />
-      </Routes>
-    </>
-  )
-}
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import RecordsPage from './pages/RecordsPage'
+import CalendarPage from './pages/CalendarPage'
+import AnalysisPage from './pages/AnalysisPage'
+import StorePage from './pages/StorePage'
+import RecordForm from './pages/RecordForm'
+import SettingsPage from './pages/SettingsPage'
+import ThemePage from './pages/ThemePage'
 
 export default function App() {
   return (
     <HashRouter>
-      <AppRoutes />
+      <Routes>
+        <Route path="/" element={<RecordsPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/analysis" element={<AnalysisPage />} />
+        <Route path="/place/:id" element={<StorePage />} />
+        <Route path="/record/new" element={<RecordForm />} />
+        <Route path="/record/:visitId/edit" element={<RecordForm />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/settings/theme" element={<ThemePage />} />
+        {/* 舊版的網址（地圖、收藏清單等）一律回首頁 */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </HashRouter>
   )
 }

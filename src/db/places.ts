@@ -1,23 +1,25 @@
-import { db, type Category, type PlaceStatus } from './schema'
+import { db, type Place } from './schema'
+import { normalize } from '../utils/text'
 
-export interface NewPlaceInput {
-  name: string
-  category: Category
-  address: string
-  lat: number
-  lng: number
-  status: PlaceStatus
-  want_note: string
-  osm_type?: string
-  osm_id?: number
+// 用店名找已記錄過的店（忽略大小寫、空白，「臺」「台」視為相同）
+export async function findPlaceByName(name: string): Promise<Place | undefined> {
+  const key = normalize(name)
+  if (!key) return undefined
+  const all = await db.places.toArray()
+  return all.find((p) => normalize(p.name) === key)
 }
 
-export async function addPlace(input: NewPlaceInput): Promise<string> {
+export async function createPlace(name: string, icon?: string): Promise<string> {
   const now = new Date().toISOString()
   const id = crypto.randomUUID()
   await db.places.add({
-    ...input,
     id,
+    name: name.trim(),
+    category: 'restaurant',
+    address: '',
+    status: 'visited',
+    icon,
+    want_note: '',
     osm_upload: 'none',
     created_at: now,
     updated_at: now,
@@ -25,11 +27,6 @@ export async function addPlace(input: NewPlaceInput): Promise<string> {
   return id
 }
 
-// 刪除店家時，連同它的造訪與菜色紀錄一起刪掉
-export async function deletePlace(id: string): Promise<void> {
-  await db.transaction('rw', [db.places, db.visits, db.dish_logs], async () => {
-    await db.dish_logs.where('place_id').equals(id).delete()
-    await db.visits.where('place_id').equals(id).delete()
-    await db.places.delete(id)
-  })
+export async function updatePlaceIcon(id: string, icon: string): Promise<void> {
+  await db.places.update(id, { icon, updated_at: new Date().toISOString() })
 }

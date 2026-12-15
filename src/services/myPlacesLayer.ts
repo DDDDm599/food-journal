@@ -6,9 +6,9 @@ import { poiLayerIds } from './mapStyle'
 // 「我的店家」用地圖圖層來畫（不是疊在上面的網頁元素），
 // 好處是大小、字體跟底圖一致，而且擠的時候地圖會自動讓店名避開、不互相遮住
 const SOURCE = 'my-places'
-export const LAYER_WANT_ICON = 'my-want-icon' // 想去：藍色書籤，永遠顯示
+export const LAYER_WANT_ICON = 'my-want-icon' // 收藏：藍色書籤，永遠顯示
 export const LAYER_RATED_ICON = 'my-rated-icon' // 評過分：分數圓圈
-export const LAYER_NAMES = 'my-place-names' // 店名（想去的是藍色）
+export const LAYER_NAMES = 'my-place-names' // 店名（收藏的是藍色）
 export const MY_LAYERS = [LAYER_WANT_ICON, LAYER_RATED_ICON, LAYER_NAMES]
 
 const WANT_BLUE = '#1d4ed8'
@@ -144,7 +144,7 @@ export function addMyPlacesLayers(map: MapLibreMap): void {
     },
   })
 
-  // 想去：藍色書籤，任何縮放等級都顯示
+  // 收藏：藍色書籤，任何縮放等級都顯示
   map.addLayer({
     id: LAYER_WANT_ICON,
     type: 'symbol',
@@ -157,11 +157,18 @@ export function addMyPlacesLayers(map: MapLibreMap): void {
   })
 }
 
-// 「吃過」篩選時用：評過分的店不受縮放限制（下一階段使用）
-export function setRatedAlwaysVisible(map: MapLibreMap, always: boolean): void {
-  const zoom = always ? 0 : earlyZoom(map)
-  map.setLayerZoomRange(LAYER_RATED_ICON, zoom, 24)
-  map.setLayerZoomRange(LAYER_NAMES, earlyZoom(map), 24)
+export type FilterMode = 'all' | 'visited' | 'want'
+
+const IS_WANT: ExpressionSpecification = ['==', ['get', 'status'], 'want']
+
+// 地圖篩選：全部／已記錄／收藏
+export function applyFilter(map: MapLibreMap, mode: FilterMode): void {
+  if (!map.getLayer(LAYER_NAMES)) return
+  map.setLayoutProperty(LAYER_WANT_ICON, 'visibility', mode === 'visited' ? 'none' : 'visible')
+  map.setLayoutProperty(LAYER_RATED_ICON, 'visibility', mode === 'want' ? 'none' : 'visible')
+  // 只看吃過時，評過分的店不受縮放限制，遠看也能看到全部
+  map.setLayerZoomRange(LAYER_RATED_ICON, mode === 'visited' ? 0 : earlyZoom(map), 24)
+  map.setFilter(LAYER_NAMES, mode === 'all' ? null : mode === 'want' ? IS_WANT : ['!', IS_WANT])
 }
 
 export function updateMyPlaces(map: MapLibreMap, places: Place[], stats: Map<string, PlaceStats>): void {
