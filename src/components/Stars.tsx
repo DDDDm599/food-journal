@@ -22,10 +22,10 @@ function fillOf(value: number, n: number): number {
 }
 
 // 唯讀星等（支援半顆）
-export function Stars({ value, size = 14 }: { value: number; size?: number }) {
+export function Stars({ value, size = 14, count = 5 }: { value: number; size?: number; count?: number }) {
   return (
     <span className="stars" role="img" aria-label={`${value} 顆星`}>
-      {[1, 2, 3, 4, 5].map((n) => <Star key={n} fill={fillOf(value, n)} size={size} />)}
+      {Array.from({ length: count }, (_, i) => i + 1).map((n) => <Star key={n} fill={fillOf(value, n)} size={size} />)}
     </span>
   )
 }

@@ -37,7 +37,7 @@ export default function StorePage() {
               <h1 className="store-name">
                 {FOOD_ICONS.length > 0 && (
                   <button type="button" className="icon-pick-btn small" aria-label="更換店家圖示" onClick={() => setPickerOpen(true)}>
-                    <FoodIconView name={place.icon} size={22} />
+                    <FoodIconView name={place.icon} size={30} />
                   </button>
                 )}
                 {place.name}

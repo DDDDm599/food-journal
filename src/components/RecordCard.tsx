@@ -34,7 +34,7 @@ export function RecordCard({ record, title, showIcon, expanded, onToggle, onDele
       <button type="button" className="record-card-head" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle}>
         <ScoreBadge score={visit.overall_rating} size="s" />
         <span className="record-card-main">
-          <span className="record-card-title">{showIcon && <FoodIconView name={record.place.icon} size={18} />}{title}</span>
+          <span className="record-card-title">{showIcon && <FoodIconView name={record.place.icon} size={22} />}{title}</span>
           {names && <span className="record-card-sub">{names}</span>}
         </span>
         {total !== null && <span className="record-card-price">{formatPrice(total)}</span>}

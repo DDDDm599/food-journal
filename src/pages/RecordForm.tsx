@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useJournal, type Journal } from '../hooks/useJournal'
 import { saveRecord, type DishInput } from '../db/records'
@@ -27,6 +27,16 @@ function emptyDish(): DishDraft {
 function parsePrice(s: string): number | undefined {
   const n = Number(s.replace(/[^\d.]/g, ''))
   return s.trim() && Number.isFinite(n) ? Math.round(n) : undefined
+}
+
+interface DishHistory {
+  key: string
+  name: string
+  count: number
+  ratingSum: number
+  rated: number
+  lastPrice?: number
+  lastDate: string
 }
 
 interface Initial {
@@ -85,6 +95,34 @@ function Form({ journal, visitId, initial }: { journal: Journal; visitId?: strin
     return key ? [...journal.byPlace.values()].find((s) => normalize(s.place.name) === key) : undefined
   }, [journal, placeName])
 
+  // 這家店點過的菜：依次數排序（同次數時最近點的在前），平均分、最後一次的價格
+  const dishHistory = useMemo(() => {
+    if (!known) return []
+    const map = new Map<string, DishHistory>()
+    // records 是新 → 舊，所以第一次遇到的就是最後一次點的
+    for (const r of known.records) {
+      if (r.visit.id === visitId) continue // 編輯中的這筆不算
+      for (const d of r.dishes) {
+        const key = normalize(d.dish_name)
+        if (!key) continue
+        let h = map.get(key)
+        if (!h) {
+          h = { key, name: d.dish_name.trim(), count: 0, ratingSum: 0, rated: 0, lastPrice: undefined, lastDate: r.visit.date }
+          map.set(key, h)
+        }
+        h.count += 1
+        if (d.rating > 0) {
+          h.ratingSum += d.rating
+          h.rated += 1
+        }
+        if (h.lastPrice === undefined && typeof d.price === 'number') h.lastPrice = d.price
+      }
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count || (a.lastDate < b.lastDate ? 1 : -1))
+  }, [known, visitId])
+  const [dishFocus, setDishFocus] = useState<string | null>(null) // 正在輸入菜名的那一張卡
+  const blurTimer = useRef<number | undefined>(undefined)
+
   const suggestions = useMemo(() => {
     if (!placeName.trim() || known) return []
     return [...journal.byPlace.values()].filter((s) => matches(s.place.name, placeName)).slice(0, 5)
@@ -137,7 +175,7 @@ function Form({ journal, visitId, initial }: { journal: Journal; visitId?: strin
           <div className="name-row">
           {hasIcons && (
             <button type="button" className="icon-pick-btn" aria-label={`店家圖示：${icon}，點一下更換`} onClick={() => setPickerOpen(true)}>
-              <FoodIconView name={icon} size={26} />
+              <FoodIconView name={icon} size={30} />
             </button>
           )}
           <div className="suggest-wrap">
@@ -166,7 +204,7 @@ function Form({ journal, visitId, initial }: { journal: Journal; visitId?: strin
                         setSuggestOpen(false)
                       }}
                     >
-                      <span className="suggest-name">{hasIcons && <FoodIconView name={s.place.icon} size={18} />}{s.place.name}</span>
+                      <span className="suggest-name">{hasIcons && <FoodIconView name={s.place.icon} size={22} />}{s.place.name}</span>
                       <span className="muted small">{s.records.length} 筆 · {s.average.toFixed(1)} 分</span>
                     </button>
                   </li>
@@ -209,13 +247,66 @@ function Form({ journal, visitId, initial }: { journal: Journal; visitId?: strin
                 )}
               </div>
               <div className="dish-card-row">
-                <input
-                  className="text-input"
-                  value={d.dish_name}
-                  placeholder="菜名"
-                  aria-label={`第 ${i + 1} 道菜名`}
-                  onChange={(e) => updateDish(d.key, { dish_name: e.target.value })}
-                />
+                <div className="dish-name-wrap">
+                  <input
+                    className="text-input"
+                    value={d.dish_name}
+                    placeholder="菜名"
+                    aria-label={`第 ${i + 1} 道菜名`}
+                    autoComplete="off"
+                    onChange={(e) => updateDish(d.key, { dish_name: e.target.value })}
+                    onFocus={() => {
+                      window.clearTimeout(blurTimer.current) // 很快又點回來時，不要被剛才的收起動作關掉
+                      setDishFocus(d.key)
+                    }}
+                    onBlur={() => {
+                      blurTimer.current = window.setTimeout(() => setDishFocus(null), 150)
+                    }}
+                  />
+                  {dishFocus === d.key && (() => {
+                    // 同一筆紀錄已經填過的菜不再列出；邊打字邊篩選
+                    const used = new Set(dishes.filter((x) => x.key !== d.key).map((x) => normalize(x.dish_name)))
+                    const typed = d.dish_name.trim()
+                    const options = dishHistory.filter(
+                      (h) => !used.has(h.key) && h.key !== normalize(typed) && (!typed || matches(h.name, typed)),
+                    )
+                    if (options.length === 0) return null
+                    return (
+                      <ul className="dish-suggest" role="listbox" aria-label="這家店點過的菜">
+                        <li className="dish-suggest-title">這家店點過的菜</li>
+                        {options.map((h) => (
+                          <li key={h.key}>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                updateDish(d.key, {
+                                  dish_name: h.name,
+                                  // 價格還沒填時，帶入最後一次的價格
+                                  ...(d.price.trim() === '' && h.lastPrice !== undefined ? { price: String(h.lastPrice) } : {}),
+                                })
+                                setDishFocus(null)
+                              }}
+                            >
+                              <span className="dish-suggest-name">{h.name}</span>
+                              {(h.rated > 0 || h.lastPrice !== undefined) && (
+                                <span className="dish-suggest-meta">
+                                  {h.rated > 0 && (
+                                    <>
+                                      <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" className="star-on" /></svg>
+                                      <b>{(h.ratingSum / h.rated).toFixed(1)}</b>
+                                    </>
+                                  )}
+                                  {h.lastPrice !== undefined && <span className="dish-suggest-price">{formatPrice(h.lastPrice)}</span>}
+                                </span>
+                              )}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  })()}
+                </div>
                 <label className="price-input">
                   <span>NT$</span>
                   <input

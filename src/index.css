@@ -549,7 +549,7 @@ input[type='date'].text-input { -webkit-appearance: none; appearance: none; disp
   justify-content: center;
   padding: 0;
 }
-.icon-pick-btn.small { width: 36px; height: 36px; border-radius: 10px; border: 0; }
+.icon-pick-btn.small { width: 40px; height: 40px; border-radius: 10px; border: 0; }
 .icon-picker { max-height: 75dvh; }
 .icon-picker-head { display: flex; align-items: center; justify-content: space-between; }
 .icon-grid {
@@ -607,3 +607,42 @@ input[type='date'].text-input { -webkit-appearance: none; appearance: none; disp
 .theme-swatches.mini span { width: 12px; flex: none; height: 14px; }
 .theme-row { color: var(--ink); text-decoration: none; }
 .theme-row-label { flex: 1; }
+
+/* ---------- 菜名下拉選單 ---------- */
+.dish-name-wrap { position: relative; flex: 1; min-width: 0; }
+.dish-name-wrap .text-input { width: 100%; }
+.dish-suggest {
+  position: absolute;
+  left: 0;
+  top: 52px;
+  z-index: 6;
+  width: calc(100% + 124px); /* 蓋過右邊的價格欄，跟卡片一樣寬 */
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--field);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+.dish-suggest-title { padding: 10px 14px 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.dish-suggest button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 14px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: #fff;
+  text-align: left;
+}
+.dish-suggest button:active { background: var(--accent-soft); }
+.dish-suggest-name { font-size: 16px; font-weight: 500; }
+.dish-suggest-meta { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.dish-suggest-meta b { color: var(--ink); }
+.dish-suggest-price { margin-left: 8px; }

@@ -29,7 +29,7 @@ export function IconPicker({ value, onPick, onClose }: Props) {
                 onClose()
               }}
             >
-              <FoodIconView name={i.name} size={32} />
+              <FoodIconView name={i.name} size={40} />
               <span>{i.name}</span>
             </button>
           ))}

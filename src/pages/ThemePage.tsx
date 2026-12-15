@@ -40,7 +40,7 @@ export default function ThemePage() {
               <div key={s.name} className="theme-preview-row">
                 <ScoreBadge score={s.score} size="s" />
                 <span className="list-row-main">
-                  <span className="list-row-title">{sampleIcon && <FoodIconView name={sampleIcon} size={18} />}{s.name}</span>
+                  <span className="list-row-title">{sampleIcon && <FoodIconView name={sampleIcon} size={22} />}{s.name}</span>
                   <span className="list-row-sub">{s.date}</span>
                 </span>
               </div>
